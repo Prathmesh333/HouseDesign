@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="View and compare the proposed room roof and terrace canopy in 3D.">
+  <meta name="theme-color" content="#f7f4ed">
+  <title>HouseDesign</title>
+  <link rel="stylesheet" href="./style.css?v=viewer-1">
+  <script type="importmap">
+    {"imports":{"three":"./vendor/three/three.module.js","three/addons/controls/OrbitControls.js":"./vendor/three/OrbitControls.js"}}
+  </script>
+</head>
+<body>
+  <header class="masthead page-width">
+    <div>
+      <h1>HouseDesign</h1>
+      <p>View the room roof and front canopy.</p>
+    </div>
+    <button type="button" id="share" class="primary" disabled>Copy link</button>
+    <span id="share-status" class="sr-only" role="status"></span>
+  </header>
+  <main class="page-width">
+    <div class="viewer-layout">
+      <section class="model-panel" aria-labelledby="viewer-title">
+        <div class="model-header">
+          <h2 id="viewer-title">House model</h2>
+          <div class="segments" role="group" aria-label="House version">
+            <button type="button" data-model-mode="addition" aria-pressed="true">Proposed</button>
+            <button type="button" data-model-mode="existing" aria-pressed="false">Existing</button>
+          </div>
+        </div>
+        <p id="model-state" class="sr-only" aria-live="polite">Proposed house</p>
+        <div id="viewport">
+          <div id="loading" role="status">Loading the 3D model…</div>
+          <div class="orientation" hidden>Entry at top<span>Main wall at left</span></div>
+        </div>
+        <div class="view-footer">
+          <div class="segments" role="group" aria-label="Model view">
+            <button type="button" data-view="roofCompare" aria-pressed="true">3D</button>
+            <button type="button" data-view="front" aria-pressed="false">Front</button>
+            <button type="button" data-view="roofPlan" aria-pressed="false">Top</button>
+          </div>
+          <p>Drag to turn. Scroll or pinch to zoom.</p>
+        </div>
+      </section>
+      <section class="roof-panel" aria-labelledby="roof-options-title">
+        <h2 id="roof-options-title">Roof choices</h2>
+        <div class="roof-choice-groups">
+          <label for="room-roof">Room roof<select id="room-roof"></select></label>
+          <label for="front-roof">Front canopy<select id="front-roof"></select></label>
+        </div>
+        <p class="note design-note" id="roof-variant-description" aria-live="polite"></p>
+        <p class="note dimension-note">Model dimensions are approximate.</p>
+      </section>
+    </div>
+
+    <details class="more-options">
+      <summary>More options</summary>
+      <div class="more-layout">
+        <section aria-labelledby="compare-title">
+          <h3 id="compare-title">Roof options</h3>
+          <label class="toggle"><span>Show all roof choices</span><input id="all-roofs" type="checkbox"></label>
+          <div class="views" role="group" aria-label="Visible roofs">
+            <button type="button" data-roof-study="both" aria-pressed="true">Both roofs</button>
+            <button type="button" data-roof-study="room" aria-pressed="false">Room only</button>
+            <button type="button" data-roof-study="front" aria-pressed="false">Canopy only</button>
+          </div>
+          <div class="views compare-buttons" role="group" aria-label="Compare roofs">
+            <button type="button" data-compare-roofs="room">Compare room roofs</button>
+            <button type="button" data-compare-roofs="front">Compare canopies</button>
+            <button type="button" id="save">Save image</button>
+          </div>
+          <p id="roof-comparison-status" class="note" role="status" hidden></p>
+          <details class="sub-options">
+            <summary>Earlier roof designs</summary>
+            <div class="views" role="group" aria-label="Earlier roof designs">
+              <button type="button" data-roof-variant="hip-lean-to" aria-pressed="false">Hip and lean-to</button>
+              <button type="button" data-roof-variant="side-slope" aria-pressed="false">Gable and side slope</button>
+              <button type="button" data-roof-variant="shed-cross-gable" aria-pressed="false">Single slope and cross gable</button>
+              <button type="button" data-roof-variant="lean-to" aria-pressed="false">Front lean-to</button>
+              <button type="button" data-roof-variant="gable" aria-pressed="false">Lower gable</button>
+              <button type="button" data-roof-variant="continuous" aria-pressed="false">Continuous roof</button>
+            </div>
+          </details>
+        </section>
+        <section aria-labelledby="detail-views-title">
+          <h3 id="detail-views-title">More views</h3>
+          <div class="views" role="group" aria-label="Detailed model views">
+            <button type="button" data-view="street" aria-pressed="false">Street</button>
+            <button type="button" data-view="fascia" aria-pressed="false">Roof edge and underside</button>
+            <button type="button" data-view="layers" aria-pressed="false">Roof layers</button>
+            <button type="button" data-view="entrance" aria-pressed="false">Room entrance</button>
+            <button type="button" data-view="inside" aria-pressed="false">Inside the room</button>
+            <button type="button" data-view="terrace" aria-pressed="false">Existing terrace</button>
+            <button type="button" data-view="roofOpening" aria-pressed="false">Existing roof opening</button>
+            <button type="button" data-view="walls" aria-pressed="false">Existing walls</button>
+            <button type="button" data-view="perspective" aria-pressed="false">Room close-up</button>
+            <button type="button" data-view="top" aria-pressed="false">Room plan</button>
+          </div>
+          <details class="sub-options">
+            <summary>Model parts</summary>
+            <div id="parts" class="parts"></div>
+            <div id="detail" aria-live="polite">Choose a part to see its description.</div>
+          </details>
+        </section>
+        <section aria-labelledby="settings-title">
+          <h3 id="settings-title">Model settings</h3>
+          <label class="roof-control" id="extension-control" for="extension"><span id="extension-label">Canopy edge</span><output id="extension-value"></output></label>
+          <input class="roof-range" id="extension" type="range" min="25" max="100" step="5" value="75">
+          <label class="roof-control" for="roof-height">Room roof peak<output id="height-value"></output></label>
+          <input class="roof-range" id="roof-height" type="range" min="1.9" max="2.3" step=".05" value="2">
+          <p id="projection-note" class="note" aria-live="polite"></p>
+          <details class="sub-options">
+            <summary>Display settings</summary>
+            <div class="toggles">
+              <label class="toggle"><span>Existing flat roof outline</span><input id="roof-context" type="checkbox" checked></label>
+              <label class="toggle"><span>Roof edge projection</span><input id="upper-projection" type="checkbox" checked></label>
+              <label class="toggle"><span>Existing house front</span><input id="house-context" type="checkbox" checked></label>
+              <label class="toggle"><span>Flat room ceiling</span><input id="room-ceiling" type="checkbox" checked></label>
+              <label class="toggle"><span>Close gaps above walls</span><input id="upper-closure" type="checkbox" checked></label>
+              <label class="toggle"><span>Inner roof lining</span><input id="roof-lining" type="checkbox" checked></label>
+              <label class="toggle"><span>Roof insulation</span><input id="roof-insulation" type="checkbox" checked></label>
+              <label class="toggle"><span>Roof cutaway</span><input id="roof-cutaway" type="checkbox"></label>
+              <label class="toggle"><span>Hide model labels</span><input id="clean-view" type="checkbox"></label>
+              <label class="toggle"><span>Existing roof edge walls</span><input id="cement-parapets" type="checkbox" checked></label>
+              <label class="toggle"><span>Existing overhead slabs</span><input id="slabs" type="checkbox" checked></label>
+              <label class="toggle"><span>Proposed room walls</span><input id="walls" type="checkbox" checked></label>
+              <label class="toggle"><span>Wall section sample</span><input id="wall-sample" type="checkbox"></label>
+              <label class="toggle"><span>Open the room door</span><input id="door-open" type="checkbox"></label>
+              <label class="toggle"><span>Roof covering</span><input id="roof" type="checkbox" checked></label>
+              <label class="toggle"><span>Show part labels</span><input id="labels" type="checkbox"></label>
+              <label class="toggle"><span>Line drawing</span><input id="sketch" type="checkbox"></label>
+              <label class="toggle"><span>Transparent roof</span><input id="transparent-roof" type="checkbox"></label>
+              <label class="toggle"><span>Roof frame</span><input id="frame" type="checkbox" checked></label>
+            </div>
+          </details>
+        </section>
+      </div>
+    </details>
+  </main>
+  <dialog id="roof-comparison-dialog" aria-labelledby="roof-comparison-title">
+    <div class="dialog-heading">
+      <h2 id="roof-comparison-title">Compare roofs</h2>
+      <a class="text-action" id="download-roof-comparison" download>Save image</a>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </div>
+    <img id="roof-comparison-image" alt="">
+  </dialog>
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <div class="dialog-heading">
+      <h2 id="share-title">Share this view</h2>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </div>
+    <label class="share-field" for="share-url">Copy this link<input type="url" id="share-url" readonly></label>
+  </dialog>
+  <noscript><p class="page-width">Turn on JavaScript to use the 3D model.</p></noscript>
+  <script type="module" src="./app.js?v=viewer-1"></script>
+  <script>
+    window.addEventListener('error', () => {
+      const loading = document.getElementById('loading');
+      if (loading && !loading.dataset.failed) loading.textContent = 'The model could not load. Reload the page to try again.';
+    }, true);
+    setTimeout(() => {
+      const loading = document.getElementById('loading');
+      if (loading && !loading.dataset.failed) loading.textContent = 'The model is still loading. Reload the page if this message stays on screen.';
+    }, 18000);
+  </script>
+</body>
+</html>
